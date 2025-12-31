@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECOPULSE: Subscribe for Environmental Insights</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-bg-light: #F7FCF7; 
+            --color-text-dark: #1F4020; 
+            --color-accent-green: #69B06C; 
+            --color-cta-button: #4CAF50; 
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg-light);
+            color: var(--color-text-dark); 
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .hero-container {
+            background-color: var(--color-bg-light);
+            min-height: calc(100vh - 80px); 
+            padding-top: 40px;
+            padding-bottom: 40px;
+        }
+
+        .hero-image-wrapper {
+            position: relative;
+            overflow: hidden; 
+            min-height: 350px;
+            width: 100%;
+        }
+
+        .abstract-shape {
+            position: absolute;
+            right: -250px;
+            top: -100px;
+            width: 600px;
+            height: 600px;
+            background-color: var(--color-accent-green); 
+            border-radius: 50%;
+            opacity: 0.6;
+            transform: rotate(15deg);
+        }
+
+        .hero-content-image {
+            position: relative;
+            z-index: 10;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); 
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @media (max-width: 1024px) {
+            .hero-container { padding-top: 20px; }
+            .abstract-shape {
+                right: -300px;
+                top: -150px;
+                width: 500px;
+                height: 500px;
+            }
+        }
+        @media (max-width: 768px) {
+            .abstract-shape { display: none; }
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 12px;
+            border: 2px solid #D1D5DB; 
+            background-color: white; 
+            color: var(--color-text-dark);
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-cta-button); 
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.3);
+        }
+        .form-input::placeholder {
+            color: #9CA3AF; 
+        }
+        
+        .text-dark-green { color: var(--color-text-dark); }
+        .bg-light-green { background-color: var(--color-bg-light); }
+        .text-accent-green { color: var(--color-accent-green); }
+        .bg-cta-button { background-color: var(--color-cta-button); }
+        .border-cta-button { border-color: var(--color-cta-button); }
+    </style>
+</head>
+<body>
+
+    <header class="w-full h-20 flex items-center justify-between px-4 sm:px-8 lg:px-16 border-b border-gray-200 sticky top-0 bg-white z-50 shadow-sm">
+        <div class="flex items-center space-x-2">
+            <div class="p-2 rounded-xl text-white" style="background-color: var(--color-cta-button);">
+                <i class="fas fa-seedling text-lg"></i>
+            </div>
+            <span class="text-xl font-extrabold tracking-wider" style="color: var(--color-text-dark);">ECOPULSE</span>
+        </div>
+
+        <div class="flex items-center space-x-5">
+            <nav class="hidden lg:flex space-x-5 text-sm font-medium">
+                <a href="#" class="transition duration-150 border-b-2" style="color: var(--color-cta-button); border-color: var(--color-cta-button); padding-bottom: 4px;">Home</a>
+                <a href="index.html" class="transition duration-150 pb-1" style="color: var(--color-text-dark);" onmouseover="this.style.color = 'var(--color-cta-button)'" onmouseout="this.style.color = 'var(--color-text-dark)'">Dashboard</a>
+                <a href="community.html" class="transition duration-150 pb-1" style="color: var(--color-text-dark);" onmouseover="this.style.color = 'var(--color-cta-button)'" onmouseout="this.style.color = 'var(--color-text-dark)'">Community Feed</a>
+            </nav>
+
+            <button class="hidden lg:flex items-center justify-center w-10 h-10 rounded-full text-white hover:opacity-80 transition" style="background-color: var(--color-cta-button);">
+        <i class="fas fa-cog text-lg"></i>
+            </button>
+        </div>
+        </header>
+
+    <main class="hero-container w-full">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 px-6 lg:px-8 items-center">
+            
+            <div class="relative z-20">
+                <i class="fas fa-rocket text-3xl absolute top-0 -right-20 hidden lg:block animate-pulse opacity-70" style="color: var(--color-accent-green);"></i>
+                
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-6" style="color: var(--color-text-dark);">
+                    <span style="color: var(--color-cta-button);">Unlock</span> Real-Time Scorecard for Local Health and Safety
+                </h1>
+
+                <p class="text-lg mb-5 max-w-lg" style="color: #4B5563;">
+                    Access immediate updates on the Air Quality Index (AQI), detailed local crime reports, current social issues, and a clear Community Health Score. Find the latest neighborhood trends instantly.</p>
+
+                <form id="subscriptionForm" class="space-y-6 max-w-md">
+                    <div>
+                        <input type="text" id="name" name="name" placeholder="Search for issues in your area" required class="form-input">
+                    </div>
+                    
+                    <button type="submit" class="w-full sm:w-auto flex items-center justify-center px-8 py-3 font-bold text-lg rounded-xl shadow-md transition duration-300 text-white" 
+                            style="background-color: var(--color-cta-button);">
+                        Search <i class="fas fa-arrow-right ml-3"></i>
+                    </button>
+                    <button type="submit" class="w-full sm:w-auto flex items-center justify-center px-8 py-3 font-bold text-lg rounded-xl shadow-md transition duration-300 text-white" 
+                    style="background-color: var(--color-cta-button);">
+                        Know more about your area <i class="fas fa-arrow-right ml-3"></i>
+                    </button>
+
+                    
+                    <div id="messageBox" class="text-sm pt-4 hidden" style="color: var(--color-text-dark);"></div>
+                </form>
+                
+                <div class="flex space-x-6 mt-16" style="color: var(--color-accent-green);">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-chart-line text-2xl"></i>
+                        <span class="text-sm" style="color: var(--color-text-dark);">Data Trends</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-map-marker-alt text-2xl"></i>
+                        <span class="text-sm" style="color: var(--color-text-dark);">Local Alerts</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-brain text-2xl"></i>
+                        <span class="text-sm" style="color: var(--color-text-dark);">AI Forecasts</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative flex justify-center items-center lg:h-[600px] h-[450px]">
+                <div class="abstract-shape hidden lg:block"></div>
+                
+                <div class="hero-image-wrapper relative z-10 w-full h-full p-2 bg-white rounded-2xl shadow-xl">
+                    <img 
+                        src="pic.jpeg" 
+                        alt="A group of people recycling and tending to a large globe, representing environmental stewardship." 
+                        class="hero-content-image w-full h-full rounded-xl object-cover"
+                        onerror="this.onerror=null; this.src='https://placehold.co/800x600/69B06C/FFFFFF?text=ECOPULSE+Image';"
+                    >
+                </div>
+                
+                <i class="fas fa-bullseye text-3xl absolute bottom-10 right-0 hidden lg:block opacity-70 z-0" style="color: var(--color-accent-green);"></i>
+            </div>
+        </div>
+    </main>
+
+    <footer class="w-full py-8 bg-white border-t border-gray-200 mt-auto">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 text-center text-sm" style="color: #6B7280;">
+            &copy; 2024 ECOPULSE. All rights reserved. | <a href="#" class="hover:underline" style="color: var(--color-accent-green);">Privacy Policy</a>
+        </div>
+    </footer>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('subscriptionForm');
+        const messageBox = document.getElementById('messageBox');
+        
+        const ctaButton = form.querySelector('button[type="submit"]');
+        ctaButton.addEventListener('mouseover', () => {
+            ctaButton.style.backgroundColor = 'var(--color-accent-green)'; // Change to lighter green on hover
+        });
+        ctaButton.addEventListener('mouseout', () => {
+            ctaButton.style.backgroundColor = 'var(--color-cta-button)'; // Revert to strong green
+        });
+        
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+
+            if (name === "" || email === "") {
+                messageBox.classList.remove('hidden', 'text-green-400', 'text-red-400');
+                messageBox.style.color = '#B91C1C'; 
+                messageBox.innerHTML = 'Please fill out both your name and email address.';
+                return;
+            }
+
+            ctaButton.innerHTML = 'Subscribing...';
+            form.querySelectorAll('input').forEach(input => input.disabled = true);
+            ctaButton.disabled = true;
+
+            setTimeout(() => {
+                messageBox.classList.remove('hidden', 'text-red-400');
+                messageBox.style.color = 'var(--color-cta-button)'; 
+                messageBox.innerHTML = `Thank you, <span class="font-bold">${name}</span>! You're subscribed to ECOPULSE Insights. Check your inbox for a confirmation.`;
+                
+                form.reset();
+                ctaButton.innerHTML = 'Subscribed!';
+
+                // After a few seconds, reset the form button for next submission
+                setTimeout(() => {
+                    ctaButton.innerHTML = 'Subscribe Now <i class="fas fa-arrow-right ml-3"></i>';
+                    ctaButton.disabled = false;
+                    form.querySelectorAll('input').forEach(input => input.disabled = false);
+                }, 5000);
+
+            }, 1500); // 1.5 second delay
+        });
+    });
+</script>
+
+</body>
+</html>

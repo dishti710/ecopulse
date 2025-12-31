@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECOPULSE: Locality Command Center</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Load Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Base Theme Configuration (Permanent Light Mode) --- */
+        :root {
+            --color-bg-light: #F7FCF7; /* Very light pastel green background */
+            --color-text-dark: #1F4020; /* Dark forest green text */
+            --color-accent-green: #69B06C; /* Soft pastel green for highlights/shapes */
+            --color-cta-button: #4CAF50; /* Stronger green for the main button */
+            --color-good-score: #4CAF50; /* Using CTA color for 'Good' score */
+            --color-moderate-aqi: #FFA500; /* Orange for Moderate alerts */
+            --color-high-risk: #EF4444; /* Red for High Risk */
+            --color-light-gray: #E5E7EB; /* Light border color */
+            --color-link-text: #1F4020; /* Default link text */
+            --color-header-bg: white;
+            --color-sidebar-bg: white;
+        }
+
+        /* Base styles using Inter font and background variables */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg-light);
+            color: var(--color-text-dark); 
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Utility styles */
+        .text-dark-green { color: var(--color-text-dark); }
+        .bg-light-green { background-color: var(--color-bg-light); }
+        .text-accent-green { color: var(--color-accent-green); }
+        .bg-cta-button { background-color: var(--color-cta-button); }
+        .border-cta-button { border-color: var(--color-cta-button); }
+
+        /* Card Styling */
+        .data-card {
+            background-color: var(--color-header-bg); /* Use header BG for cards */
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); /* Soft shadow */
+            border: 1px solid var(--color-light-gray);
+            transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 250px;
+            background-color: var(--color-sidebar-bg); 
+            border-right: 1px solid var(--color-light-gray);
+            transition: all 0.3s;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            flex-shrink: 0;
+        }
+        
+        /* Active Sidebar Link Style */
+        .sidebar-active-link {
+            background-color: var(--color-bg-light); 
+            border-left: 5px solid var(--color-cta-button);
+            color: var(--color-text-dark);
+            font-weight: 600;
+        }
+        /* Inactive Sidebar Link Style */
+        .sidebar-link {
+            color: var(--color-link-text);
+            transition: background-color 0.1s, color 0.3s;
+        }
+        .sidebar-link:hover {
+            background-color: var(--color-bg-light); 
+        }
+
+        /* Header Styling */
+        header.top-header {
+            background-color: var(--color-header-bg);
+            border-bottom-color: var(--color-light-gray);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        
+        /* Score Ring (Dashboard Specific) */
+        .score-ring {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 10px var(--color-cta-button) inset; 
+        }
+        
+        /* Weekly Environmental Trends Mockup (Line Chart) */
+        .line-chart-mockup {
+            height: 200px; 
+            background: linear-gradient(to top, var(--color-header-bg) 0%, var(--color-header-bg) 50%, var(--color-bg-light) 100%);
+            position: relative;
+        }
+        .line-chart-mockup::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            /* Mock AQI Line (Orange) */
+            background: 
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 80 Q15 60, 30 70 L50 40 L70 50 Q85 80, 100 65" fill="none" stroke="%23FFA500" stroke-width="2.5"/></svg>') no-repeat center / 100% 100%;
+        }
+        .line-chart-mockup::after {
+             content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            /* Mock Noise Line (Green) */
+            background: 
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 60 L20 75 L40 55 L60 85 L80 60 L100 70" fill="none" stroke="%234CAF50" stroke-width="2.5"/></svg>') no-repeat center / 100% 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation (Vertical Navbar) -->
+    <nav class="sidebar p-4 flex flex-col items-center">
+        <!-- Logo -->
+        <div class="flex items-center space-x-2 mb-8 mt-2">
+            <div class="p-2 rounded-xl text-white" style="background-color: var(--color-cta-button);">
+                <i class="fas fa-seedling text-lg"></i>
+            </div>
+            <span class="text-xl font-extrabold tracking-wider" style="color: var(--color-text-dark);">ECOPULSE</span>
+        </div>
+
+        <!-- Navigation Links -->
+        <div id="navLinks" class="w-full space-y-2">
+            <!-- Links are generated and handled by JS -->
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <div class="flex-grow flex flex-col">
+        <!-- Header/Top Bar (Stays consistent across all pages) -->
+        <header class="top-header sticky top-0 w-full px-6 lg:px-10 h-20 flex justify-between items-center border-b z-50 shadow-sm">
+            <h1 id="pageTitle" class="text-3xl font-bold text-dark-green">Locality Command Center</h1>
+            
+            <!-- Search and Profile Icons -->
+            <div class="flex items-center space-x-4">
+                <div class="relative hidden sm:block">
+                    <input type="text" placeholder="Search sensor ID, address, or report..." class="pl-10 pr-4 py-2 border rounded-full text-sm w-64" style="border-color: var(--color-accent-green); background-color: var(--color-header-bg); color: var(--color-text-dark);">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+                
+                <i class="fas fa-bell text-xl cursor-pointer text-dark-green hover:text-cta-button"></i>
+                <i class="fas fa-user-circle text-2xl cursor-pointer text-dark-green hover:text-cta-button"></i>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Container -->
+        <main id="mainContent" class="flex-grow p-6 lg:p-10"></main>
+    </div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        // --- SPA Navigation & Content Rendering Logic ---
+        
+        const mainContent = document.getElementById('mainContent');
+        const pageTitle = document.getElementById('pageTitle');
+        const navLinksContainer = document.getElementById('navLinks');
+        
+        const pages = [
+            { id: 'dashboard', name: 'Dashboard', icon: 'fas fa-chart-pie', renderer: renderDashboard, title: 'Locality Command Center' },
+            { id: 'map-view', name: 'Map View', icon: 'fas fa-map-marked-alt', renderer: renderMapView, title: 'Geospatial Sensor Analysis' },
+            { id: 'forecast', name: 'Forecast', icon: 'fas fa-cloud-sun', renderer: renderForecast, title: 'Predictive Environmental Modeling' },
+            /* The 'Policies' tab has been removed */
+            { id: 'crime-rto', name: 'Crime & RTO', icon: 'fas fa-car-crash', renderer: renderCrimeRTO, title: 'Security and Traffic Reports' },
+            { id: 'rwa-updates', name: 'RWA Updates', icon: 'fas fa-users', renderer: renderRWAUpdates, title: 'Resident Welfare Association Updates' },
+            { id: 'complaints', name: 'Complaints', icon: 'fas fa-bullhorn', renderer: renderComplaints, title: 'Community Feedback and Reporting' },
+            { id: 'settings', name: 'Settings', icon: 'fas fa-cog', renderer: renderSettings, title: 'User and System Preferences' }
+        ];
+
+        let currentPageId = 'dashboard';
+
+        const renderNavLinks = () => {
+            navLinksContainer.innerHTML = '';
+            pages.forEach(page => {
+                const isActive = page.id === currentPageId;
+                const link = document.createElement('a');
+                link.href = '#';
+                link.classList.add('flex', 'items-center', 'p-3', 'rounded-lg', 'text-sm', 'sidebar-link');
+                link.classList.toggle('sidebar-active-link', isActive);
+                link.innerHTML = `<i class="${page.icon} w-6 mr-3"></i>${page.name}`;
+                
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (!isActive) {
+                        navigateTo(page.id);
+                    }
+                });
+                
+                navLinksContainer.appendChild(link);
+            });
+        };
+
+        const navigateTo = (pageId) => {
+            const page = pages.find(p => p.id === pageId);
+            if (page) {
+                currentPageId = pageId;
+                pageTitle.textContent = page.title;
+                mainContent.innerHTML = page.renderer();
+                renderNavLinks();
+                // Scroll to top on navigation
+                window.scrollTo(0, 0); 
+            }
+        };
+
+
+        // --- Page Content Functions ---
+        
+        function renderDashboard() {
+            // Content for the main dashboard (copied from the original code)
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+
+                    <!-- 1. Overall Health Score Card (Span 1 column) -->
+                    <div class="data-card lg:col-span-1">
+                        <h2 class="text-xl font-semibold mb-4 text-dark-green">Overall Health Score</h2>
+                        
+                        <div class="flex flex-col items-center py-4">
+                            <div class="score-ring mb-4" style="border-width: 10px; border-color: var(--color-light-gray); border-style: solid; box-shadow: none;">
+                                <span class="text-5xl font-extrabold" style="color: var(--color-good-score);">78</span>
+                            </div>
+                            <span class="text-2xl font-semibold" style="color: var(--color-good-score);">Good</span>
+                        </div>
+                        
+                        <button class="w-full flex items-center justify-center p-3 rounded-xl font-bold text-white transition duration-200 mt-6" 
+                                style="background-color: var(--color-cta-button); hover-opacity: 0.9;">
+                            <i class="fas fa-download mr-2"></i> Download Area Report
+                        </button>
+                    </div>
+
+                    <!-- 2. Global Risk Index Overlay Card (Span 1 column) -->
+                    <div class="data-card lg:col-span-1 flex flex-col justify-between">
+                        <h2 class="text-xl font-semibold mb-4 text-dark-green">Locality Risk Index Overview</h2>
+                        
+                        <div class="p-6 text-center rounded-lg" style="background-color: var(--color-bg-light); border: 2px solid var(--color-accent-green);">
+                            <p class="text-sm font-medium mb-2 text-dark-green">Active High Risk Zones:</p>
+                            <span class="text-5xl font-extrabold" style="color: var(--color-high-risk);">2</span>
+                        </div>
+
+                        <div class="flex justify-end mt-4">
+                            <button class="flex items-center text-sm font-medium" style="color: var(--color-cta-button); hover-opacity: 0.9;">
+                                <i class="fas fa-expand-alt mr-1"></i> Full Screen
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. Weekly Environmental Trends Card (Span 2 columns) -->
+                    <div class="data-card lg:col-span-2">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-semibold text-dark-green">Weekly Environmental Trends</h2>
+                            <select class="p-2 border rounded-lg text-sm" style="border-color: var(--color-light-gray); background-color: var(--color-header-bg);">
+                                <option>Last 7 Days</option>
+                                <option>Last 30 Days</option>
+                            </select>
+                        </div>
+
+                        <!-- Line Chart Mockup Area -->
+                        <div class="line-chart-mockup w-full mb-4">
+                            <!-- Legend -->
+                            <div class="absolute top-2 right-2 flex space-x-4 text-xs font-medium">
+                                <span class="flex items-center" style="color: var(--color-moderate-aqi);">
+                                    <i class="fas fa-circle mr-1 text-xs"></i> AQI
+                                </span>
+                                <span class="flex items-center" style="color: var(--color-cta-button);">
+                                    <i class="fas fa-circle mr-1 text-xs"></i> Noise
+                                </span>
+                            </div>
+                            
+                            <!-- X-Axis Labels (Mon, Sun - Simplified) -->
+                            <div class="absolute bottom-0 w-full flex justify-between px-2 text-xs text-gray-500">
+                                <span>Mon</span>
+                                <span>Sun</span>
+                            </div>
+                        </div>
+
+                        <p class="text-sm mt-6 text-dark-green">
+                            <span class="font-semibold text-dark-green">AQI spike recorded on Wednesday.</span> Noise remains stable.
+                        </p>
+                    </div>
+
+                    <!-- 4. Alerts & Safety Protocol Card (Span 2 columns) -->
+                    <div class="data-card lg:col-span-2">
+                        <h2 class="text-xl font-semibold mb-6 text-dark-green">Alerts & Safety Protocol</h2>
+                        
+                        <!-- Predictive Alert -->
+                        <div class="mb-6 p-4 rounded-xl" style="background-color: var(--color-bg-light); border: 1px solid var(--color-accent-green);">
+                            <h3 class="flex items-center font-bold mb-2" style="color: var(--color-accent-green);">
+                                <i class="fas fa-clock mr-2"></i> Predictive Alert (4 Hours)
+                            </h3>
+                            <p class="text-sm text-dark-green">Noise level predicted to exceed 75 dB between 5 PM and 7 PM near Sector 12.</p>
+                        </div>
+
+                        <!-- Immediate Alert -->
+                        <div class="mb-6 p-4 rounded-xl" style="background-color: var(--color-bg-light); border: 1px solid var(--color-moderate-aqi);">
+                            <h3 class="flex items-center font-bold mb-2" style="color: var(--color-moderate-aqi);">
+                                <i class="fas fa-bell mr-2"></i> Immediate Alert
+                            </h3>
+                            <p class="text-sm text-dark-green">Current AQI is 124 (Moderate). Sensitive groups should reduce strenuous outdoor activity.</p>
+                        </div>
+
+                        <!-- Suggested Precautions -->
+                        <div class="mt-8">
+                            <h3 class="font-semibold mb-3 text-dark-green">Suggested Precautions</h3>
+                            <ul class="space-y-2 text-sm">
+                                <li class="flex items-center text-dark-green">
+                                    <i class="fas fa-check-circle mr-2" style="color: var(--color-cta-button);"></i> Deploy mobile sensors in Sector 12.
+                                </li>
+                                <li class="flex items-center text-dark-green">
+                                    <i class="fas fa-check-circle mr-2" style="color: var(--color-cta-button);"></i> Issue advisory for mask use in high AQI areas.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 5. Problem Area Comparison Card (Span 2 columns) -->
+                    <div class="data-card lg:col-span-2">
+                        <h2 class="text-xl font-semibold mb-4 text-dark-green">Problem Area Comparison</h2>
+                        
+                        <!-- Tabs/Filters -->
+                        <div class="flex space-x-3 mb-6">
+                            <span class="px-3 py-1 text-sm font-medium text-white rounded-full cursor-pointer" style="background-color: var(--color-high-risk);">Pollution Hotspot</span>
+                            <span class="px-3 py-1 text-sm font-medium text-white rounded-full cursor-pointer" style="background-color: var(--color-moderate-aqi);">High Traffic Noise</span>
+                            <span class="px-3 py-1 text-sm font-medium text-white rounded-full cursor-pointer" style="background-color: var(--color-accent-green);">Water Quality Risk</span>
+                        </div>
+
+                        <!-- Metric Selection -->
+                        <div class="flex justify-between items-center border-b pb-3 mb-4" style="border-color: var(--color-light-gray);">
+                            <span class="font-medium text-sm text-gray-500">Metric</span>
+                            <span class="font-medium text-sm text-gray-500">Last 24 Hrs</span>
+                            <span class="font-medium text-sm text-gray-500">Vs. Avg Week</span>
+                        </div>
+
+                        <!-- Reported Incidents Data Row -->
+                        <div class="flex justify-between items-center py-2">
+                            <span class="font-medium text-dark-green">Reported Incidents</span>
+                            <span class="text-2xl font-bold text-dark-green">45</span>
+                            <span class="flex items-center font-bold" style="color: var(--color-high-risk);">
+                                <i class="fas fa-arrow-up mr-1 text-sm"></i> 
+                                +12%
+                            </span>
+                        </div>
+
+                        <!-- Placeholder for other metrics... -->
+                        <div class="text-sm mt-4 text-gray-500">
+                            <p>Click on a tab above to view other comparison metrics.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMapView() {
+            return `
+                <div class="h-full">
+                    <div class="data-card w-full h-[600px] mb-6 flex flex-col justify-center items-center">
+                        <i class="fas fa-globe-americas text-6xl mb-4" style="color: var(--color-accent-green);"></i>
+                        <h2 class="text-2xl font-bold mb-2 text-dark-green">Interactive Map View</h2>
+                        <p class="text-center max-w-lg text-dark-green">This page would show a real-time, color-coded map illustrating sensor data overlays, high-risk zone boundaries, and incident locations across your locality. Filters would allow users to isolate AQI, noise, and crime layers.</p>
+                        <button class="mt-4 px-6 py-2 rounded-xl text-white font-semibold" style="background-color: var(--color-cta-button);">Launch Full Map</button>
+                    </div>
+                    <div class="data-card">
+                         <h3 class="text-xl font-semibold mb-4 text-dark-green">Recent Locality Events</h3>
+                         <ul class="space-y-3">
+                             <li class="p-3 rounded-lg border flex justify-between items-center" style="border-color: var(--color-light-gray);">
+                                 <span class="font-medium">Sector 18 - Power Outage Report</span>
+                                 <span class="text-sm" style="color: var(--color-high-risk);">High Priority | 2 hours ago</span>
+                             </li>
+                             <li class="p-3 rounded-lg border flex justify-between items-center" style="border-color: var(--color-light-gray);">
+                                 <span class="font-medium">Green Park - Tree Plantation Drive</span>
+                                 <span class="text-sm" style="color: var(--color-cta-button);">Community | Yesterday</span>
+                             </li>
+                         </ul>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderForecast() {
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="data-card lg:col-span-2">
+                        <h2 class="text-2xl font-bold mb-4 text-dark-green">7-Day Environmental Forecast</h2>
+                        <div class="grid grid-cols-7 gap-3 text-center mb-6">
+                            <div class="p-4 rounded-xl shadow-md" style="background-color: var(--color-bg-light);">
+                                <p class="text-sm font-semibold">Today</p>
+                                <i class="fas fa-smog text-2xl my-2" style="color: var(--color-moderate-aqi);"></i>
+                                <p class="text-xl font-bold">AQI 135</p>
+                            </div>
+                            <div class="p-4 rounded-xl shadow-md" style="background-color: var(--color-bg-light);">
+                                <p class="text-sm font-semibold">Thu</p>
+                                <i class="fas fa-sun text-2xl my-2" style="color: var(--color-cta-button);"></i>
+                                <p class="text-xl font-bold">AQI 52</p>
+                            </div>
+                             <div class="p-4 rounded-xl shadow-md" style="background-color: var(--color-bg-light);">
+                                <p class="text-sm font-semibold">Fri</p>
+                                <i class="fas fa-sun text-2xl my-2" style="color: var(--color-cta-button);"></i>
+                                <p class="text-xl font-bold">AQI 48</p>
+                            </div>
+                             <div class="p-4 rounded-xl shadow-md" style="background-color: var(--color-bg-light);">
+                                <p class="text-sm font-semibold">Sat</p>
+                                <i class="fas fa-cloud text-2xl my-2" style="color: var(--color-accent-green);"></i>
+                                <p class="text-xl font-bold">AQI 70</p>
+                            </div>
+                             <div class="p-4 rounded-xl shadow-md" style="background-color: var(--color-bg-light);">
+                                <p class="text-sm font-semibold">Sun</p>
+                                <i class="fas fa-smog text-2xl my-2" style="color: var(--color-high-risk);"></i>
+                                <p class="text-xl font-bold">AQI 188</p>
+                            </div>
+                             <div class="p-4 rounded-xl shadow-md" style="background-color: var(--color-bg-light);">
+                                <p class="text-sm font-semibold">Mon</p>
+                                <i class="fas fa-tint text-2xl my-2" style="color: #3B82F6;"></i>
+                                <p class="text-xl font-bold">AQI 80</p>
+                            </div>
+                             <div class="p-4 rounded-xl shadow-md" style="background-color: var(--color-bg-light);">
+                                <p class="text-sm font-semibold">Tue</p>
+                                <i class="fas fa-wind text-2xl my-2" style="color: var(--color-cta-button);"></i>
+                                <p class="text-xl font-bold">AQI 45</p>
+                            </div>
+                        </div>
+                        
+                        <h3 class="text-xl font-semibold mb-3 text-dark-green">Predictive Summary</h3>
+                        <p class="text-dark-green">The AI model predicts a severe smog event (AQI > 180) this weekend due to stable atmospheric conditions and continued agricultural burning in the surrounding regions. Community advisories will be automatically issued 24 hours in advance. Water quality remains stable, but noise levels peak during Friday rush hour.</p>
+                    </div>
+                    <div class="data-card">
+                        <h2 class="text-2xl font-bold mb-4 text-dark-green">Short-Term Trends</h2>
+                        <div class="space-y-4">
+                            <p><span class="font-semibold text-dark-green">Noise:</span> Expected increase of 8dB tomorrow afternoon.</p>
+                            <p><span class="font-semibold text-dark-green">Waste:</span> 95% collection efficiency forecasted.</p>
+                            <p><span class="font-semibold text-dark-green">Crime:</span> Low risk for the next 72 hours.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* --- NEW PAGE: CRIME AND RTO REPORTS --- */
+        function renderCrimeRTO() {
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Crime Statistics and Alerts -->
+                    <div class="data-card lg:col-span-2">
+                        <h2 class="text-2xl font-bold mb-4 text-dark-green flex items-center"><i class="fas fa-user-lock mr-3"></i> Security Risk Analysis</h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 text-center">
+                            <div class="p-6 rounded-xl border" style="border-color: var(--color-high-risk); background-color: var(--color-bg-light);">
+                                <p class="text-sm font-medium text-dark-green">Incidents Last 24 Hrs</p>
+                                <span class="text-4xl font-extrabold" style="color: var(--color-high-risk);">3</span>
+                            </div>
+                            <div class="p-6 rounded-xl border" style="border-color: var(--color-moderate-aqi); background-color: var(--color-bg-light);">
+                                <p class="text-sm font-medium text-dark-green">Open Investigations</p>
+                                <span class="text-4xl font-extrabold" style="color: var(--color-moderate-aqi);">18</span>
+                            </div>
+                            <div class="p-6 rounded-xl border" style="border-color: var(--color-cta-button); background-color: var(--color-bg-light);">
+                                <p class="text-sm font-medium text-dark-green">Neighborhood Watch Score</p>
+                                <span class="text-4xl font-extrabold" style="color: var(--color-cta-button);">92%</span>
+                            </div>
+                        </div>
+
+                        <h3 class="text-xl font-semibold mt-6 mb-3 text-dark-green">Recent High-Priority Events</h3>
+                        <ul class="space-y-3">
+                            <li class="p-3 rounded-lg border flex justify-between items-center" style="border-left: 5px solid var(--color-high-risk); border-color: var(--color-light-gray); background-color: var(--color-bg-light);">
+                                <div>
+                                    <span class="font-semibold text-dark-green">Vandalism Detected - Central Park Entrance</span>
+                                    <p class="text-xs text-gray-500">2:45 AM | Suspect identified by camera feed.</p>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400"></i>
+                            </li>
+                            <li class="p-3 rounded-lg border flex justify-between items-center" style="border-left: 5px solid var(--color-moderate-aqi); border-color: var(--color-light-gray); background-color: var(--color-bg-light);">
+                                <div>
+                                    <span class="font-semibold text-dark-green">Petty Theft - Sector 5 Market</span>
+                                    <p class="text-xs text-gray-500">9:30 PM Yesterday | Police on-site.</p>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400"></i>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- RTO and Traffic Reports -->
+                    <div class="data-card">
+                        <h2 class="text-2xl font-bold mb-4 text-dark-green flex items-center"><i class="fas fa-traffic-light mr-3"></i> RTO & Traffic Alerts</h2>
+                        
+                        <div class="space-y-4">
+                            <div class="p-3 rounded-xl border text-center" style="border-color: var(--color-light-gray); background-color: var(--color-bg-light);">
+                                <p class="text-sm font-medium text-dark-green">Current Traffic Status</p>
+                                <span class="text-3xl font-bold" style="color: var(--color-moderate-aqi);">Moderate Delay</span>
+                            </div>
+                            
+                            <h3 class="font-semibold text-dark-green mt-4 mb-2">Active Road Incidents:</h3>
+                            <ul class="space-y-2 text-sm">
+                                <li class="flex items-start text-dark-green">
+                                    <i class="fas fa-road mr-2 mt-1" style="color: var(--color-high-risk);"></i> 
+                                    <span class="font-medium">Accident Reported:</span> Exit 4, Freeway (expect 30 min delay).
+                                </li>
+                                <li class="flex items-start text-dark-green">
+                                    <i class="fas fa-car mr-2 mt-1" style="color: var(--color-moderate-aqi);"></i>
+                                    <span class="font-medium">RTO Enforcement:</span> Checkpoints active on Ring Road entrance.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        /* --- NEW PAGE: RWA UPDATES --- */
+        function renderRWAUpdates() {
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Official Notices -->
+                    <div class="data-card lg:col-span-2">
+                        <h2 class="text-2xl font-bold mb-4 text-dark-green flex items-center"><i class="fas fa-scroll mr-3"></i> Official RWA Notices</h2>
+                        
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-xl border" style="border-left: 5px solid var(--color-high-risk); border-color: var(--color-light-gray); background-color: var(--color-bg-light);">
+                                <h3 class="font-semibold mb-1 text-dark-green">Urgent Water Supply Disruption</h3>
+                                <p class="text-sm text-dark-green">Water will be shut off for maintenance on Thursday, 10 AM - 4 PM. Please store water accordingly.</p>
+                                <p class="text-xs text-gray-500 mt-1">Posted: 2 hours ago by Maintenance Committee</p>
+                            </div>
+                            <div class="p-4 rounded-xl border" style="border-left: 5px solid var(--color-accent-green); border-color: var(--color-light-gray); background-color: var(--color-bg-light);">
+                                <h3 class="font-semibold mb-1 text-dark-green">Annual General Meeting (AGM) Notice</h3>
+                                <p class="text-sm text-dark-green">The AGM will be held on Nov 15 at 7:00 PM in the Community Hall. All residents must attend.</p>
+                                <p class="text-xs text-gray-500 mt-1">Posted: Yesterday by RWA Secretary</p>
+                            </div>
+                            <div class="p-4 rounded-xl border" style="border-left: 5px solid var(--color-cta-button); border-color: var(--color-light-gray); background-color: var(--color-bg-light);">
+                                <h3 class="font-semibold mb-1 text-dark-green">New Park Timings Effective</h3>
+                                <p class="text-sm text-dark-green">Park hours are now 6 AM to 9 PM daily to improve security measures.</p>
+                                <p class="text-xs text-gray-500 mt-1">Posted: 5 days ago by Security Committee</p>
+                            </div>
+                        </div>
+
+                        <button class="w-full mt-6 flex items-center justify-center p-3 rounded-xl font-bold text-white transition duration-200" 
+                                style="background-color: var(--color-cta-button); hover-opacity: 0.9;">
+                            <i class="fas fa-file-alt mr-2"></i> View All Archives
+                        </button>
+                    </div>
+
+                    <!-- Community Events & Contacts -->
+                    <div class="data-card">
+                        <h2 class="text-2xl font-bold mb-4 text-dark-green flex items-center"><i class="fas fa-calendar-alt mr-3"></i> Upcoming Events</h2>
+                        <ul class="space-y-3 mb-6">
+                            <li class="p-3 rounded-lg border flex justify-between items-center" style="border-color: var(--color-light-gray); background-color: var(--color-bg-light);">
+                                <div>
+                                    <span class="font-semibold text-dark-green">Diwali Bazaar</span>
+                                    <p class="text-sm text-gray-500">Oct 28 | Community Hall</p>
+                                </div>
+                                <i class="fas fa-gift text-lg" style="color: var(--color-moderate-aqi);"></i>
+                            </li>
+                            <li class="p-3 rounded-lg border flex justify-between items-center" style="border-color: var(--color-light-gray); background-color: var(--color-bg-light);">
+                                <div>
+                                    <span class="font-semibold text-dark-green">E-Waste Collection Drive</span>
+                                    <p class="text-sm text-gray-500">Nov 5 | Gate 3 Drop-off</p>
+                                </div>
+                                <i class="fas fa-recycle text-lg" style="color: var(--color-accent-green);"></i>
+                            </li>
+                        </ul>
+                        
+                        <h3 class="text-xl font-semibold mb-3 text-dark-green">RWA Key Contacts</h3>
+                        <p class="text-sm text-dark-green"><span class="font-semibold">President:</span> Shaury Rana (555-0101)</p>
+                        <p class="text-sm text-dark-green"><span class="font-semibold">Security Head:</span> Yash Chauhan (555-0102)</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderComplaints() {
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="data-card lg:col-span-2">
+                        <h2 class="text-2xl font-bold mb-4 text-dark-green">Open Community Reports</h2>
+                        <ul class="space-y-3">
+                            <li class="p-4 rounded-xl border flex justify-between items-center" style="border-left: 5px solid var(--color-high-risk); border-color: var(--color-light-gray); background-color: var(--color-bg-light);">
+                                <div>
+                                    <h3 class="font-semibold text-dark-green">Illegal Dumping (ID: CPT-901)</h3>
+                                    <p class="text-sm text-dark-green">Location: Central Park, Janakpuri <span class="text-xs text-gray-500">Reported 4 hours ago.</span></p>
+                                </div>
+                                <span class="px-3 py-1 text-xs font-medium rounded-full text-white" style="background-color: var(--color-high-risk);">Urgent</span>
+                            </li>
+                            <li class="p-4 rounded-xl border flex justify-between items-center" style="border-left: 5px solid var(--color-moderate-aqi); border-color: var(--color-light-gray); background-color: var(--color-bg-light);">
+                                <div>
+                                    <h3 class="font-semibold text-dark-green">Excessive Construction Noise (ID: CPT-889)</h3>
+                                    <p class="text-sm text-dark-green">Location: New Development near Sector 12. <span class="text-xs text-gray-500">Reported Yesterday.</span></p>
+                                </div>
+                                <span class="px-3 py-1 text-xs font-medium rounded-full text-white" style="background-color: var(--color-moderate-aqi);">In Progress</span>
+                            </li>
+                            <li class="p-4 rounded-xl border flex justify-between items-center" style="border-left: 5px solid var(--color-cta-button); border-color: var(--color-light-gray); background-color: var(--color-bg-light);">
+                                <div>
+                                    <h3 class="font-semibold text-dark-green">Street Light Malfunction (ID: CPT-855)</h3>
+                                    <p class="text-sm text-dark-green">Location: Jail Road, outside park entrance. <span class="text-xs text-gray-500">Reported 3 days ago.</span></p>
+                                </div>
+                                <span class="px-3 py-1 text-xs font-medium rounded-full text-white" style="background-color: var(--color-cta-button);">Closed</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="data-card">
+                        <h2 class="text-2xl font-bold mb-4 text-dark-green">Submit a New Complaint</h2>
+                        <form class="space-y-4">
+                            <input type="text" placeholder="Issue Title (e.g., Noise, Pollution, Crime)" class="w-full p-3 border rounded-lg" style="border-color: var(--color-light-gray); background-color: var(--color-bg-light); color: var(--color-text-dark);">
+                            <textarea placeholder="Detailed description and location..." rows="4" class="w-full p-3 border rounded-lg" style="border-color: var(--color-light-gray); background-color: var(--color-bg-light); color: var(--color-text-dark);"></textarea>
+                            <select class="w-full p-3 border rounded-lg" style="border-color: var(--color-light-gray); background-color: var(--color-bg-light); color: var(--color-text-dark);">
+                                <option>Select Priority</option>
+                                <option>Urgent</option>
+                                <option>Routine</option>
+                            </select>
+                            <button class="w-full px-6 py-2 rounded-xl text-white font-semibold" style="background-color: var(--color-high-risk);">Submit Report</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSettings() {
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="data-card lg:col-span-2">
+                        <h2 class="text-2xl font-bold mb-4 text-dark-green">Notification Preferences</h2>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center p-3 border rounded-lg" style="border-color: var(--color-light-gray); background-color: var(--color-bg-light);">
+                                <span class="font-medium text-dark-green">High AQI Alerts (Above 150)</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" value="" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all" style="background-color: var(--color-cta-button);"></div>
+                                </label>
+                            </div>
+                            <div class="flex justify-between items-center p-3 border rounded-lg" style="border-color: var(--color-light-gray); background-color: var(--color-bg-light);">
+                                <span class="font-medium text-dark-green">Crime Hotspot Detections</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" value="" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all" style="background-color: var(--color-cta-button);"></div>
+                                </label>
+                            </div>
+                            <div class="flex justify-between items-center p-3 border rounded-lg" style="border-color: var(--color-light-gray); background-color: var(--color-bg-light);">
+                                <span class="font-medium text-dark-green">RWA/Community Announcements</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" value="" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all" style="background-color: var(--color-cta-button);"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="data-card">
+                        <h2 class="text-2xl font-bold mb-4 text-dark-green">Account Management</h2>
+                        <div class="space-y-3">
+                            <button class="w-full px-6 py-2 rounded-xl font-semibold border" style="border-color: var(--color-accent-green); color: var(--color-accent-green);">Update Profile</button>
+                            <button class="w-full px-6 py-2 rounded-xl font-semibold border text-white" style="background-color: var(--color-high-risk); border-color: var(--color-high-risk);">Log Out</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Initial load
+        renderNavLinks();
+        navigateTo('dashboard');
+    });
+</script>   
+
+</body>
+</html>
